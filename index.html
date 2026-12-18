@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuzulev &amp; Fon Hesaplama Sistemi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Fuzulev &amp; Fon Getiri Hesaplayıcı</h1>
+        <p class="subtitle">7. ayda %45 tamamlama modeli, aile borcu ve %2,6 aylık fon getirisi simülasyonu</p>
+      </div>
+      <button id="resetBtn" class="btn-secondary" type="button">Varsayılanlara Dön</button>
+    </header>
+
+    <div class="main-grid">
+      <!-- Sol Panel: Girdiler -->
+      <section class="card inputs-card">
+        <h2>Parametreler</h2>
+
+        <div class="input-group">
+          <label for="financingAmount">Alınacak Finansman Tutarı (TL)</label>
+          <input type="text" inputmode="numeric" class="currency-input" id="financingAmount" value="1.000.000" />
+          <small>Defter bedeli hariç Fuzulev'den alınacak toplu para</small>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label for="bookFee">Defter Parası (TL)</label>
+            <input type="text" inputmode="numeric" class="currency-input" id="bookFee" value="175.000" />
+          </div>
+          <div class="input-group">
+            <label for="totalMonths">Toplam Vade (Ay)</label>
+            <input type="number" id="totalMonths" value="60" step="1" min="12" max="120" />
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label for="targetPercent">7. Ay Hedef Ödeme (%)</label>
+            <input type="number" id="targetPercent" value="45" step="1" min="10" max="90" />
+          </div>
+          <div class="input-group">
+            <label for="fundRate">Aylık Fon Getirisi (%)</label>
+            <input type="number" id="fundRate" value="2.6" step="0.1" min="0" max="20" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <h3>Kendi Paramız &amp; Aile Borcu</h3>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label for="ownCash">Kendi Paramız (TL)</label>
+            <input type="text" inputmode="numeric" class="currency-input" id="ownCash" value="300.000" />
+          </div>
+          <div class="input-group">
+            <label for="familyLoan">Aileden Alınacak Borç (TL)</label>
+            <input type="text" inputmode="numeric" class="currency-input" id="familyLoan" value="250.000" />
+          </div>
+        </div>
+
+        <div class="checkbox-group">
+          <label>
+            <input type="checkbox" id="deductBookFee" checked />
+            Defter parası (175.000 TL) başlangıçta kendi paramızdan düşülsün
+          </label>
+        </div>
+
+        <div class="input-group">
+          <label for="afterMonth7Mode">7. Aydan Sonra Kalan Taksit Modeli</label>
+          <select id="afterMonth7Mode">
+            <option value="spread">Kalan %55 borç kalan 53 aya bölünsün (8.-60. ay)</option>
+            <option value="fixed">Aylık taksit sabit kalsın (vade erken bitsin)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Özet Kartları -->
+      <section class="results-section">
+        <div id="statusBanner" class="status-banner">
+          <!-- JS ile doldurulacak -->
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">İlk 6 Ay Taksiti</span>
+            <strong class="kpi-value" id="kpiMonthlyInstallment">-</strong>
+            <span class="kpi-sub" id="kpiFirst6Total">-</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">7. Ay Başında Gereken</span>
+            <strong class="kpi-value" id="kpiMonth7Needed">-</strong>
+            <span class="kpi-sub" id="kpiMonth7Gap">-</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Aile Borcundan Kullanılan</span>
+            <strong class="kpi-value" id="kpiUsedFamilyLoan">-</strong>
+            <span class="kpi-sub" id="kpiUsedFamilySub">-</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">7. Ay Fona Giren Net Para</span>
+            <strong class="kpi-value" id="kpiNetToFund">-</strong>
+            <span class="kpi-sub">Aile borcu ödendikten sonra</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">7. Ay İlk Fon Getirisi</span>
+            <strong class="kpi-value" id="kpiFirstFundProfit">-</strong>
+            <span class="kpi-sub" id="kpiCoverageRatio">-</span>
+          </div>
+          <div class="kpi-card highlight">
+            <span class="kpi-label">Vade Sonu Net Bakiye</span>
+            <strong class="kpi-value" id="kpiFinalBalance">-</strong>
+            <span class="kpi-sub" id="kpiFinalMonthInfo">-</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Kalan Aylık Taksit (7. Ay+)</span>
+            <strong class="kpi-value" id="kpiAfterInstallment">-</strong>
+            <span class="kpi-sub" id="kpiRemainingMonths">-</span>
+          </div>
+        </div>
+
+        <!-- Maksimum Başabaş Hesaplayıcı -->
+        <div class="card summary-card">
+          <div class="table-header" style="margin-bottom: 10px;">
+            <h3 style="margin-bottom: 0;">2. Seçenek: Maksimum Çekilebilir Finansman (Başabaş)</h3>
+            <button id="applyMaxBtn" class="btn-secondary" type="button">Bu Tutarı Uygula</button>
+          </div>
+          <p class="subtitle" style="margin-bottom: 10px;">
+            Mevcut <strong>Kendi Paran + Aile Borcun</strong> ile 7. ayda %45'i tamamlayıp vade sonuna kadar fonla başabaş döndürebileceğin en yüksek finansman tutarı:
+          </p>
+          <strong class="kpi-value" id="maxFinancingValue" style="color: var(--primary); font-size: 1.5rem;">-</strong>
+        </div>
+
+        <!-- Özet Açıklama -->
+        <div class="card summary-card">
+          <h3>Senaryo Özeti</h3>
+          <ul id="summaryList" class="summary-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ay Ay Nakit Akışı Tablosu -->
+    <section class="card table-card">
+      <div class="table-header">
+        <h2>Ay Ay Nakit Akışı ve Fon Simülasyonu</h2>
+        <span class="badge" id="tableBadge">60 Ay</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ay</th>
+              <th>Dönem / İşlem</th>
+              <th>Dönem Başı Fon</th>
+              <th>Fondan Gelen (Getiri)</th>
+              <th>Ödenen Borç (Taksit)</th>
+              <th>Net Fark (Getiri - Borç)</th>
+              <th>Dönem Sonu Fon</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
